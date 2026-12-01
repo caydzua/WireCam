@@ -1,0 +1,40 @@
+name: Build WireCam iOS (unsigned)
+
+on:
+  push:
+    paths:
+      - 'WireCam-source.zip'
+      - '.github/workflows/ios-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Unpack source archive
+        run: unzip WireCam-source.zip -d "$RUNNER_TEMP/wirecam-source"
+
+      # This confirms the source compiles. It does not sign an app for iPhone installation.
+      - name: Build unsigned iOS app
+        run: |
+          xcodebuild \
+            -project "$RUNNER_TEMP/wirecam-source/iOS/WireCam.xcodeproj" \
+            -target WireCam \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Upload unsigned app artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WireCam-unsigned-iOS-app
+          path: ${{ runner.temp }}/DerivedData/Build/Products/Release-iphoneos/WireCam.app
+          if-no-files-found: error
