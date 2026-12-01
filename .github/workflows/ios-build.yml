@@ -25,7 +25,7 @@ jobs:
         run: |
           xcodebuild \
             -project "$RUNNER_TEMP/wirecam-source/iOS/WireCam.xcodeproj" \
-            -target WireCam \
+            -scheme WireCam \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
